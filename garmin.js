@@ -29,15 +29,16 @@ async function token(force){
  t=t.replace(/^"|"$/g,"");if(t.length<20)throw new Error("token");
  GC.tok=t;GC.tokAt=Date.now();gcSave();return t;
 }
-async function list(tok,startDate){
+async function list(tok,startDate,onPage){
  const all=[];
- for(let start=0;start<500;start+=100){
+ for(let start=0;start<20000;start+=100){
   const r=await http("GET",`${LIST_URL}?start=${start}&limit=100&startDate=${startDate}`,{Authorization:"Bearer "+tok,Accept:"application/json"});
   if(r.status===401||r.status===403){const e=new Error("auth");e.status=r.status;throw e}
   if(r.status===429)throw new Error("rate");
   if(r.status<200||r.status>=300)throw new Error("http "+r.status);
   let j=[];try{j=JSON.parse(r.text)}catch(e){}
-  const arr=Array.isArray(j)?j:(j.activityList||j.activities||[]);all.push(...arr);if(arr.length<100)break;
+  const arr=Array.isArray(j)?j:(j.activityList||j.activities||[]);all.push(...arr);if(onPage)onPage(all.length);if(arr.length<100)break;
+  await new Promise(r=>setTimeout(r,250)); // Garmin nicht überlasten
  }
  return all;
 }
@@ -54,12 +55,14 @@ function runType(a,km,sec){const t=typeKey(a),n=String(a.activityName||"").toLow
 function dup(date,km,sec){return(S.runs||[]).some(r=>r.date===date&&Math.abs(r.km-km)<=Math.max(.15,km*.03)&&(!sec||!r.sec||Math.abs(r.sec-sec)<=Math.max(60,sec*.05)))}
 
 async function sync(manual){
- if(!connected()||UI.busy||!S)return;
+ if(!connected()||UI.busy||!S)return;if(manual==="full")GC.full=false;
  UI.busy=true;UI.msg="";paint();
  try{
   let tok=await token(false);
-  const since=new Date(GC.last?GC.last-3*864e5:Date.now()-90*864e5),sd=iso(since);
-  let acts;try{acts=await list(tok,sd)}catch(e){if(e.message==="auth"){tok=await token(true);acts=await list(tok,sd)}else throw e}
+  // Beim ersten Mal (oder auf Wunsch) den ganzen Verlauf holen, danach nur die letzten Tage
+  const full=!GC.full||manual==="full",sd=full?"2000-01-01":iso(new Date(GC.last-3*864e5));
+  const prog=n=>{if(full){UI.msg="Lade Verlauf … "+n+" Aktivitäten";UI.ok=true;paint()}};
+  let acts;try{acts=await list(tok,sd,prog)}catch(e){if(e.message==="auth"){tok=await token(true);acts=await list(tok,sd,prog)}else throw e}
   let added=0;S.acts=S.acts||[];
   for(const a of acts){
    const id=a.activityId||a.activityUUID||a.id;if(!id)continue;const src="garmin:"+id,t=typeKey(a),date=dateOf(a);
@@ -72,9 +75,10 @@ async function sync(manual){
    if(S.acts.some(x=>x.date===date&&x.type===key&&Math.abs(x.min-min)<=3))continue;
    S.acts.push({id:uid(),date,type:key,min,int:intOf(a),kcal:a.calories?Math.round(a.calories):0,src,via:"Garmin",...(key==="anderes"&&a.activityName?{name:a.activityName}:{})});added++;
   }
-  GC.last=Date.now();GC.err=null;gcSave();if(added)save();
+  GC.last=Date.now();GC.err=null;if(full){GC.full=true;GC.total=acts.length}gcSave();if(added)save();
   UI.ok=true;UI.msg=added?(added===1?"1 neue Aktivität":added+" neue Aktivitäten"):"alles aktuell";
-  if(added)render(true);if(manual||added)toast(added?UI.msg+" von Garmin":"Garmin: alles aktuell");
+  if(added)render(true);if(full)UI.msg="Ganzer Verlauf geladen: "+acts.length+" Aktivitäten bei Garmin, "+added+" neu in Formwerk";
+  if(manual||added)toast(full?UI.msg:added?UI.msg+" von Garmin":"Garmin: alles aktuell");
  }catch(e){
   UI.ok=false;
   UI.msg=e.cors?"Garmin lässt die Verbindung aus dem Browser nicht zu. In der Formwerk-App aus dem App Store bzw. Google Play funktioniert es. Bis dahin: Garmin mit Strava verknüpfen oder Dateien importieren."
@@ -96,9 +100,9 @@ function html(){
   const when=GC.last?new Date(GC.last).toLocaleString("de-CH",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):"noch nie";
   return head(GC.err?"Problem":"verbunden",GC.err?"warn":"good")+`<div class="small muted">Läufe und andere Sportarten deiner Garmin-Uhr kommen automatisch, wenn du die App öffnest. Zuletzt abgeglichen: ${E(when)}.</div>${msg}
   <div class="grid2"><button class="btn ghost" data-gc="sync" ${UI.busy?"disabled":""}>${UI.busy?"Lade …":"Jetzt abgleichen"}</button><button class="btn ghost" data-gc="off">Trennen</button></div>
-  <button class="link small" style="align-self:flex-start" data-gc="setup">Neuen Schlüssel eintragen</button>`;
+  <div class="row between"><button class="link small" data-gc="full" ${UI.busy?"disabled":""}>Ganzen Verlauf neu laden</button><button class="link small" data-gc="setup">Neuen Schlüssel eintragen</button></div>`;
  }
- if(!UI.setup)return head("nicht verbunden","")+`<div class="small muted">Verbinde deine Garmin-Uhr direkt mit deinem persönlichen Garmin-API-Schlüssel. Dann kommen Läufe, Radfahrten, Schwimmen und mehr automatisch in die App.</div>
+ if(!UI.setup)return head("nicht verbunden","")+`<div class="small muted">Verbinde deine Garmin-Uhr direkt mit deinem persönlichen Garmin-API-Schlüssel. Beim ersten Mal holt die App deinen ganzen Verlauf, danach kommen neue Läufe, Radfahrten, Schwimmen und mehr automatisch.</div>
   <button class="btn block gcbtn" data-gc="setup">Garmin verbinden</button>`;
  return head("einrichten","")+`<ol class="small steps">
   <li>Am Computer <b>connect.garmin.com</b> öffnen und anmelden.</li>
@@ -117,6 +121,7 @@ document.addEventListener("click",async ev=>{
  if(k==="setup"){UI.setup=true;UI.msg="";paint()}
  else if(k==="cancel"){UI.setup=false;UI.msg="";paint()}
  else if(k==="sync")sync(true);
+ else if(k==="full")sync("full");
  else if(k==="off"){GC={};gcSave();UI={setup:false,busy:false,msg:"",ok:false};paint();toast("Garmin getrennt. Deine Aktivitäten bleiben gespeichert.")}
  else if(k==="save"){
   const key=(document.getElementById("gckey").value||"").trim().replace(/^ApiKey\s+/i,"");
