@@ -18,7 +18,7 @@ const N=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:
 const FW={sdk:"https://www.gstatic.com/firebasejs/12.19.0/",
  recaptcha:{type:"enterprise",key:"6LdT6f8tAAAAAEkRKT598iZhDSJXdOptC1WeY-s6"}, // Website-Schlüssel aus der reCAPTCHA-Verwaltung
  models:["gemini-3.8-flash","gemini-3.6-flash","gemini-3-flash","gemini-2.5-flash"],
- perDay:25}; // Fotos/Berichte pro Gerät und Tag, damit das gemeinsame Kontingent für alle reicht
+ perDay:40}; // Fotos, Chat-Nachrichten und Berichte pro Gerät und Tag, damit das gemeinsame Kontingent für alle reicht
 const ownKey=()=>!!(CFG.prov&&CFG.prov!=="formwerk"&&CFG.key);
 const prov=()=>ownKey()?CFG.prov:"formwerk";
 const ready=()=>true;
@@ -143,7 +143,7 @@ async function callAI(prov,key,b64,text){
 function parseJSON(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw{code:"parse"};try{return JSON.parse(t.slice(a,b+1))}catch(e){throw{code:"parse"}}}
 function errText(e){
  const c=e&&e.code;
- if(c==="daylimit")return"Du hast heute schon "+FW.perDay+" Fotos analysieren lassen, das ist das Tageslimit der eingebauten KI. Morgen geht es weiter, oder trag das Essen über die Suche ein. Wer mehr braucht, kann in Coach → Daten & Verbindungen einen eigenen Schlüssel hinterlegen.";
+ if(c==="daylimit")return"Du hast heute schon "+FW.perDay+" KI-Anfragen gestellt (Fotos und Chat), das ist das Tageslimit der eingebauten KI. Morgen geht es weiter. Wer mehr braucht, kann in Coach → Daten & Verbindungen einen eigenen Schlüssel hinterlegen.";
  if(c==="fwquota")return"Die eingebaute KI ist gerade ausgelastet. Versuch es in ein paar Minuten nochmal.";
  if(c==="fwday")return"Die eingebaute KI hat ihr Tageskontingent für heute aufgebraucht. Morgen geht es wieder, oder trag das Essen über die Suche ein.";
  if(c==="fwcheck")return"Die App konnte sich bei der KI nicht ausweisen. Lade die App einmal neu und versuch es nochmal.";
@@ -163,7 +163,7 @@ window.aiCardHTML=function(){
  const msg=UI.msg?`<div class="small" role="alert" style="color:${UI.ok?"var(--good)":"var(--bad)"};font-weight:600">${E(UI.msg)}</div>`:"";
  if(ownKey()&&!UI.setup)return head("eigener Schlüssel","good")+`<div class="small muted">Fotografiere dein Essen, die KI schätzt Lebensmittel, Mengen und Kalorien. Anbieter: ${E(PROV[CFG.prov].name)} (${E(PROV[CFG.prov].cost)}), ohne Tageslimit der App.</div>
   ${msg}<div class="grid2"><button class="btn ghost" data-ai="setup">Ändern</button><button class="btn ghost" data-ai="remove">Eingebaute KI nutzen</button></div>`;
- if(!UI.setup){const n=fwCount().n;return head("bereit","good")+`<div class="small muted">Fotografiere dein Essen, die KI schätzt Lebensmittel, Mengen und Kalorien. Eingebaut und gratis, du brauchst nichts einzurichten. Bis zu ${FW.perDay} Analysen pro Tag${n?`, heute ${n} genutzt`:""}.</div>
+ if(!UI.setup){const n=fwCount().n;return head("bereit","good")+`<div class="small muted">Fotografiere dein Essen, die KI schätzt Lebensmittel, Mengen und Kalorien. Eingebaut und gratis, du brauchst nichts einzurichten. Bis zu ${FW.perDay} KI-Anfragen pro Tag (Fotos und Chat zusammen)${n?`, heute ${n} genutzt`:""}.</div>
   ${msg}<button class="link small" style="align-self:flex-start" data-ai="setup">Eigenen Schlüssel verwenden (optional, ohne Tageslimit)</button>`}
  const p=UI.prov;
  return head("einrichten","")+`<div class="grid2">${Object.entries(PROV).filter(([k])=>k!=="formwerk").map(([k,v])=>`<button class="choice" data-ai="prov" data-v="${k}" aria-pressed="${p===k}"><span style="font-weight:700">${v.name}</span><span class="small muted">${v.cost}</span></button>`).join("")}</div>

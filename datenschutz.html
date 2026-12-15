@@ -30,7 +30,7 @@ th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
 <main>
 <a class="back" href="./">← Zurück zur App</a>
 <h1>Datenschutzerklärung</h1>
-<p class="muted">Formwerk, Fitness-, Lauf- und Ernährungs-App · Stand: 25. Oktober 2026</p>
+<p class="muted">Formwerk, Fitness-, Lauf- und Ernährungs-App · Stand: 15. Dezember 2026</p>
 
 <div class="box">
 <p><b>Kurz gesagt:</b> Formwerk ist gratis, ohne Werbung, ohne Tracking und ohne Benutzerkonto. Deine Daten werden <b>nur auf deinem Gerät</b> gespeichert. Sie verlassen dein Gerät nur, wenn du selbst eine Zusatzfunktion einschaltest (Cloud-Sync, KI-Fotoanalyse, Strava, Produktsuche). Ich verkaufe keine Daten und werte nichts aus.</p>
@@ -62,15 +62,18 @@ th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
 <h3>4.2 Produktsuche und Barcode (Open Food Facts)</h3>
 <p>Wenn du einen Barcode scannst oder online nach einem Lebensmittel suchst, werden die Barcode-Nummer bzw. dein Suchbegriff an die freie Datenbank <b>Open Food Facts</b> (Open Food Facts, Frankreich) gesendet. Dabei wird technisch bedingt deine IP-Adresse übertragen, aber keine Profil- oder Gesundheitsdaten.</p>
 
-<h3>4.3 KI-Fotoanalyse und KI-Tagesbericht</h3>
-<p>Wenn du ein Essensfoto analysieren lässt oder einen KI-Tagesbericht erstellst, werden das Foto und dein optionaler Hinweis bzw. eine Zusammenfassung (z. B. geplantes Training, Wochenkilometer, durchschnittliche Kalorien und Makronährstoffe, Gewichtstrend) an ein KI-Modell geschickt. Das passiert nur, wenn du die Funktion selbst auslöst. Fotos werden von der App nicht gespeichert.</p>
-<p><b>Eingebaute KI (Standard):</b> Die Anfrage läuft über <b>Firebase AI Logic</b> an das Modell <b>Google Gemini</b> (Google Ireland Ltd. bzw. Google LLC, USA). Es ist kein Konto und kein eigener Schlüssel nötig, die Anfrage wird nicht mit deinem Namen verknüpft. Zum Schutz vor Missbrauch prüft <b>Firebase App Check mit reCAPTCHA</b> (Google), ob die Anfrage wirklich aus der Formwerk-App kommt; dabei wertet Google technische Merkmale deines Browsers bzw. Geräts aus. Pro Gerät sind bis zu 25 Analysen pro Tag möglich. Ich speichere die Fotos und Antworten nicht.</p>
+<h3>4.3 KI-Fotoanalyse, KI-Trainer-Chat und KI-Tagesbericht</h3>
+<p>Wenn du ein Essensfoto analysieren lässt, dem KI-Trainer schreibst oder einen KI-Tagesbericht erstellst, werden das Foto und dein optionaler Hinweis, deine Chat-Nachricht samt den letzten Nachrichten des Chats bzw. eine Zusammenfassung deiner Daten (z. B. Profil und Ziele, heutiges Essen, Wochenplan, letzte Trainings und Läufe, Gewichtsverlauf) an ein KI-Modell geschickt. Das passiert nur, wenn du die Funktion selbst auslöst. Fotos werden von der App nicht gespeichert. Der Chat-Verlauf bleibt nur auf deinem Gerät und wird nicht in den Cloud-Sync übertragen.</p>
+<p><b>Eingebaute KI (Standard):</b> Die Anfrage läuft über <b>Firebase AI Logic</b> an das Modell <b>Google Gemini</b> (Google Ireland Ltd. bzw. Google LLC, USA). Es ist kein Konto und kein eigener Schlüssel nötig, die Anfrage wird nicht mit deinem Namen verknüpft. Zum Schutz vor Missbrauch prüft <b>Firebase App Check mit reCAPTCHA</b> (Google), ob die Anfrage wirklich aus der Formwerk-App kommt; dabei wertet Google technische Merkmale deines Browsers bzw. Geräts aus. Pro Gerät sind bis zu 40 KI-Anfragen pro Tag möglich. Ich speichere die Fotos und Antworten nicht.</p>
 <p><b>Eigener Schlüssel (optional):</b> Du kannst stattdessen deinen eigenen API-Schlüssel bei Google (Gemini) oder Anthropic (Claude, Anthropic PBC, USA) hinterlegen. Der Schlüssel bleibt auf deinem Gerät, und es gelten die Bedingungen des von dir gewählten Anbieters, mit dem du selbst einen Vertrag hast.</p>
 
-<h3>4.4 Strava</h3>
+<h3>4.4 Garmin Connect</h3>
+<p>Wenn du Garmin verbindest, trägst du deinen <b>persönlichen API-Schlüssel</b> von Garmin Connect ein (Garmin Ltd. bzw. Garmin International Inc., USA/Schweiz). Der Schlüssel bleibt auf deinem Gerät und wird nicht in den Cloud-Sync übertragen. Die App tauscht ihn bei Garmin gegen ein Zugangs-Token und lädt deine Aktivitäten (Datum, Art, Distanz, Dauer, Kalorien, durchschnittlicher Puls) direkt von Garmin auf dein Gerät. Sie schreibt nichts zu Garmin. Du kannst die Verbindung in der App trennen und den Schlüssel auf connect.garmin.com löschen.</p>
+
+<h3>4.5 Strava</h3>
 <p>Wenn du Strava verbindest, meldest du dich direkt bei <b>Strava</b> (Strava Inc., USA) an und erlaubst der App, deine Aktivitäten zu lesen. Die App lädt deine Läufe (Datum, Distanz, Dauer, Art) und speichert sie lokal. Die Zugangsdaten (Token) bleiben auf deinem Gerät. Du kannst die Verbindung in der App und in deinen Strava-Einstellungen jederzeit trennen.</p>
 
-<h3>4.5 Laden der App</h3>
+<h3>4.6 Laden der App</h3>
 <p>In der App aus dem App Store bzw. Google Play sind alle App-Dateien, Schriften und Bibliotheken bereits enthalten; beim Öffnen wird nichts nachgeladen. Wenn du Formwerk stattdessen als Web-App im Browser nutzt, werden beim Öffnen App-Dateien und Hilfsbibliotheken von Servern geladen. Dabei wird technisch bedingt deine IP-Adresse an diese Anbieter übermittelt, die sie kurzzeitig in Server-Protokollen speichern können: GitHub Pages (GitHub Inc., USA) für die App selbst, Google Fonts (Google, USA) für die Schriften, jsDelivr für den Barcode-Scanner und Google (gstatic.com) für die Cloud-Sync-Bibliothek. Ich selbst erhalte diese Protokolle nicht.</p>
 
 <h2>5. Was nicht passiert</h2>
@@ -85,7 +88,7 @@ th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
 <p>Die Verarbeitung erfolgt nach dem Schweizer Datenschutzgesetz (DSG) und, soweit anwendbar, nach der EU-Datenschutz-Grundverordnung (DSGVO). Die Verarbeitung deiner Gesundheitsdaten auf deinem Gerät und bei den Zusatzfunktionen beruht auf deiner <b>Einwilligung</b> (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO), die du mit der Nutzung der jeweiligen Funktion gibst. Du kannst sie jederzeit widerrufen, indem du die Funktion ausschaltest oder deine Daten löschst.</p>
 
 <h2>7. Übermittlung ins Ausland</h2>
-<p>Einige der genannten Anbieter (Google, GitHub, Anthropic, Strava) haben ihren Sitz in den USA oder verarbeiten Daten dort. Diese Anbieter sind, soweit bekannt, unter dem EU-US bzw. Swiss-US Data Privacy Framework zertifiziert oder verwenden die Standardvertragsklauseln der EU-Kommission. Daten werden in diese Länder nur übertragen, wenn du die entsprechende Funktion nutzt.</p>
+<p>Einige der genannten Anbieter (Google, GitHub, Anthropic, Strava, Garmin) haben ihren Sitz in den USA oder verarbeiten Daten dort. Diese Anbieter sind, soweit bekannt, unter dem EU-US bzw. Swiss-US Data Privacy Framework zertifiziert oder verwenden die Standardvertragsklauseln der EU-Kommission. Daten werden in diese Länder nur übertragen, wenn du die entsprechende Funktion nutzt.</p>
 
 <h2>8. Wie lange Daten gespeichert werden</h2>
 <p>Auf deinem Gerät und im Cloud-Sync so lange, bis du sie löschst. Bei den Drittanbietern unter Punkt 4 gelten deren Aufbewahrungsfristen.</p>

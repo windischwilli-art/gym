@@ -485,7 +485,7 @@ async function deleteEverything(){
  // auch eine allfällige Kopie im früheren Projekt entfernen
  if(code){try{const l=legacyDb();if(l){const c=l.collection("syncStates"),m=await c.doc(docId(code)).get();if(m.exists){for(const y of(m.data().foodYears||[]))await c.doc(docId(code,"food"+y)).delete();await c.doc(docId(code)).delete()}}}catch(e){}}
  clearTimeout(CLOUD.timer);
- for(const k of["formwerk-v2","formwerk-ai","formwerk-strava"])try{localStorage.removeItem(k)}catch(e){}
+ for(const k of["formwerk-v2","formwerk-ai","formwerk-strava","formwerk-garmin","formwerk-chat"])try{localStorage.removeItem(k)}catch(e){}
  S=null;OB=null;CUR=null;tab="heute";DELARM=false;render();window.scrollTo(0,0);
  toast(cloudOk?"Alle Daten wurden gelöscht":"Gerät gelöscht. Cloud nicht erreichbar, bitte später mit dem Code erneut löschen oder mich kontaktieren.");
  setTimeout(()=>location.reload(),1500);
@@ -574,7 +574,7 @@ function accountCard(){
  <div id="cloud" class="stack" style="gap:4px">${cloudStatusHTML()}</div>
  <div id="strava" class="stack" style="gap:10px">${stravaHTML()}</div>
  <div id="aicard" class="stack" style="gap:10px">${window.aiCardHTML?window.aiCardHTML():""}</div>
- <div class="list"><div class="li"><div class="grow"><div class="t">Garmin</div><div class="s">Verknüpfe Garmin Connect mit Strava, dann kommen deine Uhr-Läufe automatisch hierher. Oder importiere TCX/GPX-Dateien.</div></div></div></div>
+ <div id="garmin" class="stack" style="gap:10px">${window.garminHTML?window.garminHTML():""}</div>
  <button class="btn ghost block" data-a="import">Lauf-Dateien importieren</button>
  <details class="small muted"><summary>So exportierst du deine Läufe</summary><div class="stack" style="gap:6px;margin-top:8px">
  <div><b>Garmin Connect:</b> Am Computer connect.garmin.com öffnen, Aktivität öffnen, Zahnrad oben rechts, dann „Als TCX exportieren“.</div>
@@ -780,6 +780,7 @@ function viewHeute(){
   ${macroBar("Protein",s.p,t.prot,"var(--prot)")}${macroBar("Kohlenhydrate",s.c,t.carb,"var(--carb)")}${macroBar("Fett",s.f,t.fat,"var(--fat)")}
   <div class="grid2"><button class="btn" data-a="addFood" data-meal="${suggestMeal()}">Essen erfassen</button><button class="btn ghost" data-a="scan" data-meal="${suggestMeal()}">Scannen</button></div></section>
  ${window.briefCardHTML?window.briefCardHTML():""}
+ ${window.chatCardHTML?window.chatCardHTML(true):""}
  ${tip?`<section class="card"><div class="row between"><h2>Coach</h2><button class="link" data-go="coach">Alle Hinweise</button></div><div class="tip ${tip.k}"><i></i><div><div style="font-weight:600">${tip.t}</div><div class="small muted">${tip.d}</div></div></div></section>`:""}
  <section class="card"><div class="row between"><h2>Heute im Plan</h2>${td.opt?'<span class="pill">optional</span>':""}</div><div><div style="font-weight:600">${td.t}${td.smart?' <span class="pill acc">empfohlen</span>':""}</div><div class="small muted">${td.d}</div>${td.why?`<div class="small" style="margin-top:4px">${esc(td.why)}</div>`:""}</div>
   ${td.sport&&!(S.acts||[]).some(x=>x.date===TODAY()&&x.type===td.sport)?`<button class="btn ghost block" data-a="actOpen" data-type="${td.sport}" data-min="${td.min||""}">${esc(td.t)} als erledigt eintragen</button>`:""}</section>
@@ -1050,6 +1051,7 @@ function viewCoach(){
  const p=S.profile,t=targets();
  const sel=(id,opts,v)=>`<select id="${id}" data-p="${id}">${opts.map(([k,l])=>`<option value="${k}" ${String(k)===String(v)?"selected":""}>${l}</option>`).join("")}</select>`;
  return header("Coach","Dein Plan")+`<div class="stack">
+ ${window.chatCardHTML?window.chatCardHTML():""}
  <section class="card"><h2>Hinweise</h2>${tips().map(x=>`<div class="tip ${x.k}"><i></i><div><div style="font-weight:600">${x.t}</div><div class="small muted">${x.d}</div></div></div>`).join("")}</section>
  <section class="card"><div class="row between"><h2>Wochenplan</h2><span class="pill">${{lose:"Abnehmen",keep:"Halten",gain:"Aufbauen"}[p.goal]}</span></div><div>${plan()}</div>
   ${(()=>{const pd=planDays();return pd.dropped?`<div class="tip warn"><i></i><div class="small">${pd.dropped} ${pd.dropped===1?"Einheit passt":"Einheiten passen"} diese Woche nicht in deine freien Tage. Kein Problem, deine anderen Trainings zählen auch.</div></div>`:""})()}
@@ -1515,14 +1517,16 @@ render();animate();
 cloudInit();
 svCallback().then(h=>{if(!h&&S&&svConnected()&&(!SV.last||Date.now()-SV.last>15*60000))svSync(false)});
 </script>
-<script src="fx.js?v=33"></script>
-<script src="guide.js?v=33"></script>
-<script src="ai.js?v=33"></script>
-<script src="brief.js?v=33"></script>
-<script src="run.js?v=33"></script>
-<script src="week.js?v=33"></script>
-<script src="reminders.js?v=33"></script>
-<script src="strength.js?v=33"></script>
-<script src="smart.js?v=33"></script>
+<script src="fx.js?v=34"></script>
+<script src="guide.js?v=34"></script>
+<script src="ai.js?v=34"></script>
+<script src="brief.js?v=34"></script>
+<script src="run.js?v=34"></script>
+<script src="week.js?v=34"></script>
+<script src="reminders.js?v=34"></script>
+<script src="strength.js?v=34"></script>
+<script src="smart.js?v=34"></script>
+<script src="garmin.js?v=34"></script>
+<script src="chat.js?v=34"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Formwerk Service Worker: macht die App offline nutzbar.
 // Bei einem Update der App diese Versionsnummer erhöhen.
-const VERSION = "formwerk-v33";
+const VERSION = "formwerk-v34";
 const SHELL = [
   "./",
   "./index.html",
@@ -13,6 +13,8 @@ const SHELL = [
   "./reminders.js",
   "./strength.js",
   "./smart.js",
+  "./garmin.js",
+  "./chat.js",
   "./datenschutz.html",
   "./support.html",
   "./manifest.webmanifest",
@@ -60,7 +62,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(req.url);
 
   // Produktdatenbank, KI und Strava immer live, nie zwischenspeichern
-  if (url.hostname.endsWith("openfoodfacts.org") || url.hostname.endsWith("googleapis.com") && url.hostname !== "fonts.googleapis.com" || url.hostname.endsWith("anthropic.com") || url.hostname.endsWith("strava.com")) return;
+  if (url.hostname.endsWith("openfoodfacts.org") || url.hostname.endsWith("googleapis.com") && url.hostname !== "fonts.googleapis.com" || url.hostname.endsWith("anthropic.com") || url.hostname.endsWith("strava.com") || url.hostname.endsWith("garmin.com")) return;
 
   // App-Seite und eigene Skripte: immer zuerst online (damit alle Teile zusammenpassen), sonst aus dem Speicher
   if (req.mode === "navigate") {
